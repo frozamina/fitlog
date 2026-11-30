@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Checkroom
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -66,7 +67,13 @@ fun GarmentPhoto(g:Garment,path:String?,modifier:Modifier=Modifier){
 @Composable
 fun GarmentTile(g:Garment,photo:String?,onOpen:()->Unit,onStyle:(()->Unit)?=null){
     Column(Modifier.fillMaxWidth()){
-        Surface(onClick=onOpen,shape=RoundedCornerShape(12.dp),color=FitTheme.colors.surface){GarmentPhoto(g,photo,Modifier.fillMaxWidth().aspectRatio(.85f))}
+        Box{
+            Surface(onClick=onOpen,shape=RoundedCornerShape(12.dp),color=FitTheme.colors.surface){GarmentPhoto(g,photo,Modifier.fillMaxWidth().aspectRatio(.85f))}
+            // 收藏心标：图片右上角，不占独立行
+            if(g.favorite)Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(24.dp).background(Color.White.copy(alpha=.92f),RoundedCornerShape(999.dp)),contentAlignment=Alignment.Center){
+                Icon(Icons.Filled.Favorite,contentDescription="收藏",tint=Primary,modifier=Modifier.size(13.dp))
+            }
+        }
         Spacer(Modifier.height(12.dp));Text(g.brand.ifBlank { g.type },style=Typography2.caption,color=FitTheme.colors.textSub)
         Text(g.name,style=Typography2.cardTitle,color=FitTheme.colors.textMain,maxLines=2)
         Row(verticalAlignment=Alignment.CenterVertically){garmentColor(g)?.let { Box(Modifier.padding(end=6.dp).size(12.dp).background(it,RoundedCornerShape(6.dp)).border(1.dp,FitTheme.colors.line,RoundedCornerShape(6.dp))) };Text(g.sizeLabel.ifBlank { "未记录标码" },style=Typography2.caption,color=FitTheme.colors.textSub)}

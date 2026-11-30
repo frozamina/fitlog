@@ -26,7 +26,7 @@ object StudioFonts {
     val numbers=FontFamily(Font(R.font.work_sans))
 }
 object Typography2 {
-    val pageTitle=TextStyle(fontFamily=StudioFonts.display,fontSize=30.sp,lineHeight=39.sp,color=TextMain)
+    val pageTitle=TextStyle(fontFamily=StudioFonts.display,fontSize=32.sp,lineHeight=42.sp,color=TextMain)
     val sectionTitle=TextStyle(fontFamily=StudioFonts.body,fontSize=18.sp,lineHeight=28.sp,fontWeight=FontWeight.Medium)
     val cardTitle=TextStyle(fontFamily=StudioFonts.body,fontSize=16.sp,lineHeight=26.sp,fontWeight=FontWeight.Medium)
     val body=TextStyle(fontFamily=StudioFonts.body,fontSize=16.sp,lineHeight=28.sp,letterSpacing=.3.sp)

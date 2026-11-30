@@ -211,6 +211,105 @@ fun EditScreen(vm: AppViewModel, garmentId: Long, onBack: () -> Unit) {
                     .padding(horizontal = Spacing.base)
             ) {
                 Spacer(Modifier.height(Spacing.s))
+                // ---- 图片（移至最上层）----
+                FieldLabel("图片（最多 9 张，点击设封面）")
+                Row(Modifier.fillMaxWidth().padding(bottom = Spacing.m)) {
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(40.dp)
+                            .border(1.dp, FitTheme.colors.outlineStrong, RoundedCornerShape(Radius.field))
+                            .clickable { if (images.size < 9) pickLauncher.launch("image/*") else toast = "最多 9 张" },
+                        contentAlignment = Alignment.Center
+                    ) { Text("从相册选择", fontSize = 14.sp, color = Primary) }
+                    Spacer(Modifier.width(Spacing.s))
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(40.dp)
+                            .border(1.dp, FitTheme.colors.outlineStrong, RoundedCornerShape(Radius.field))
+                            .clickable { if(images.size<9)permLauncher.launch(Manifest.permission.CAMERA) else toast="最多 9 张" },
+                        contentAlignment = Alignment.Center
+                    ) { Text("拍照", fontSize = 14.sp, color = Primary) }
+                }
+
+                val columns = 3
+                val rows = (images.size + columns - 1) / columns
+                Column {
+                    repeat(if (rows == 0) 1 else rows) { r ->
+                        Row(Modifier.fillMaxWidth().padding(bottom = Spacing.s)) {
+                            repeat(columns) { c ->
+                                val idx = r * columns + c
+                                Box(
+                                    Modifier
+                                        .weight(1f)
+                                        .aspectRatio(1f)
+                                        .padding(end = if (c < columns - 1) Spacing.s else 0.dp)
+                                ) {
+                                    if (idx < images.size) {
+                                        val item = images[idx]
+                                        Box(
+                                            Modifier
+                                                .fillMaxSize()
+                                                .clip(RoundedCornerShape(Radius.field))
+                                                .clickable {
+                                                    images.indices.forEach { i ->
+                                                        images[i] = images[i].copy(isCover = i == idx)
+                                                    }
+                                                }
+                                        ) {
+                                            AsyncImage(
+                                                model = coil.request.ImageRequest.Builder(context)
+                                                    .data(File(item.path))
+                                                    // 缩略图按网格实际显示尺寸解码（约 360px），RGB_565 减半纹理带宽
+                                                    .size(360)
+                                                    .bitmapConfig(android.graphics.Bitmap.Config.RGB_565)
+                                                    .build(),
+                                                contentDescription = null,
+                                                modifier = Modifier.fillMaxSize()
+                                            )
+                                            if (item.isCover) {
+                                                Text(
+                                                    "封面", fontSize = 14.sp, color = Color.White,
+                                                    modifier = Modifier
+                                                        .align(Alignment.BottomStart)
+                                                        .padding(Spacing.xs)
+                                                        .background(Color(0x99000000), RoundedCornerShape(Spacing.xs))
+                                                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                            // 删除：44dp 触控区
+                                            Box(
+                                                Modifier
+                                                    .align(Alignment.TopEnd)
+                                                    .size(Touch.min)
+                                                    .clickable { images.removeAt(idx) },
+                                                contentAlignment = Alignment.TopEnd
+                                            ) {
+                                                Box(
+                                                    Modifier
+                                                        .padding(Spacing.xs)
+                                                        .size(20.dp)
+                                                        .background(Color(0x99000000), RoundedCornerShape(Spacing.xs)),
+                                                    contentAlignment = Alignment.Center
+                                                ) { Text("✕", fontSize = 13.sp, color = Color.White) }
+                                            }
+                                        }
+                                    } else if (idx == images.size) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxSize()
+                                                .border(1.5.dp, FitTheme.colors.outlineStrong, RoundedCornerShape(Radius.field))
+                                                .clickable { if (images.size < 9) pickLauncher.launch("image/*") else toast = "最多 9 张" },
+                                            contentAlignment = Alignment.Center
+                                        ) { Text("＋", fontSize = 20.sp, color = FitTheme.colors.textFaint) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
 
                 // ---- 分组一：基本信息 ----
                 FieldLabel("衣物类型 *")
@@ -391,105 +490,6 @@ fun EditScreen(vm: AppViewModel, garmentId: Long, onBack: () -> Unit) {
                                 color = if (selected) Color.White else FitTheme.colors.textSub,
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                             )
-                        }
-                    }
-                }
-
-                // ---- 分组四：图片 ----
-                FieldLabel("图片（最多 9 张，点击设封面）")
-                Row(Modifier.fillMaxWidth().padding(bottom = Spacing.m)) {
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height(40.dp)
-                            .border(1.dp, FitTheme.colors.outlineStrong, RoundedCornerShape(Radius.field))
-                            .clickable { if (images.size < 9) pickLauncher.launch("image/*") else toast = "最多 9 张" },
-                        contentAlignment = Alignment.Center
-                    ) { Text("从相册选择", fontSize = 14.sp, color = Primary) }
-                    Spacer(Modifier.width(Spacing.s))
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height(40.dp)
-                            .border(1.dp, FitTheme.colors.outlineStrong, RoundedCornerShape(Radius.field))
-                            .clickable { if(images.size<9)permLauncher.launch(Manifest.permission.CAMERA) else toast="最多 9 张" },
-                        contentAlignment = Alignment.Center
-                    ) { Text("拍照", fontSize = 14.sp, color = Primary) }
-                }
-
-                val columns = 3
-                val rows = (images.size + columns - 1) / columns
-                Column {
-                    repeat(if (rows == 0) 1 else rows) { r ->
-                        Row(Modifier.fillMaxWidth().padding(bottom = Spacing.s)) {
-                            repeat(columns) { c ->
-                                val idx = r * columns + c
-                                Box(
-                                    Modifier
-                                        .weight(1f)
-                                        .aspectRatio(1f)
-                                        .padding(end = if (c < columns - 1) Spacing.s else 0.dp)
-                                ) {
-                                    if (idx < images.size) {
-                                        val item = images[idx]
-                                        Box(
-                                            Modifier
-                                                .fillMaxSize()
-                                                .clip(RoundedCornerShape(Radius.field))
-                                                .clickable {
-                                                    images.indices.forEach { i ->
-                                                        images[i] = images[i].copy(isCover = i == idx)
-                                                    }
-                                                }
-                                        ) {
-                                            AsyncImage(
-                                                model = coil.request.ImageRequest.Builder(context)
-                                                    .data(File(item.path))
-                                                    // 缩略图按网格实际显示尺寸解码（约 360px），RGB_565 减半纹理带宽
-                                                    .size(360)
-                                                    .bitmapConfig(android.graphics.Bitmap.Config.RGB_565)
-                                                    .build(),
-                                                contentDescription = null,
-                                                modifier = Modifier.fillMaxSize()
-                                            )
-                                            if (item.isCover) {
-                                                Text(
-                                                    "封面", fontSize = 14.sp, color = Color.White,
-                                                    modifier = Modifier
-                                                        .align(Alignment.BottomStart)
-                                                        .padding(Spacing.xs)
-                                                        .background(Color(0x99000000), RoundedCornerShape(Spacing.xs))
-                                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                                )
-                                            }
-                                            // 删除：44dp 触控区
-                                            Box(
-                                                Modifier
-                                                    .align(Alignment.TopEnd)
-                                                    .size(Touch.min)
-                                                    .clickable { images.removeAt(idx) },
-                                                contentAlignment = Alignment.TopEnd
-                                            ) {
-                                                Box(
-                                                    Modifier
-                                                        .padding(Spacing.xs)
-                                                        .size(20.dp)
-                                                        .background(Color(0x99000000), RoundedCornerShape(Spacing.xs)),
-                                                    contentAlignment = Alignment.Center
-                                                ) { Text("✕", fontSize = 13.sp, color = Color.White) }
-                                            }
-                                        }
-                                    } else if (idx == images.size) {
-                                        Box(
-                                            Modifier
-                                                .fillMaxSize()
-                                                .border(1.5.dp, FitTheme.colors.outlineStrong, RoundedCornerShape(Radius.field))
-                                                .clickable { if (images.size < 9) pickLauncher.launch("image/*") else toast = "最多 9 张" },
-                                            contentAlignment = Alignment.Center
-                                        ) { Text("＋", fontSize = 20.sp, color = FitTheme.colors.textFaint) }
-                                    }
-                                }
-                            }
                         }
                     }
                 }

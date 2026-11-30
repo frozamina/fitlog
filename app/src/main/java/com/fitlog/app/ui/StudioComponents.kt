@@ -24,11 +24,32 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
 import coil.compose.AsyncImage
 import com.fitlog.app.data.*
 import com.fitlog.app.ui.theme.*
 import kotlinx.coroutines.delay
 import java.io.File
+
+/** 统一紧凑动作按钮：浅绿底 + 深绿字（替代突兀的实心大胶囊），页面主行动按钮共用 */
+@Composable
+fun CompactTonalButton(text:String,onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,icon:ImageVector?=null){
+    Row(
+        modifier
+            .height(36.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if(enabled)PrimaryLight else FitTheme.colors.surfaceVariant)
+            .clickable(enabled=enabled){onClick()}
+            .padding(horizontal=14.dp),
+        verticalAlignment=Alignment.CenterVertically,
+        horizontalArrangement=Arrangement.Center
+    ){
+        if(icon!=null){Icon(icon,contentDescription=null,tint=if(enabled)PrimaryDark else FitTheme.colors.textSub,modifier=Modifier.size(14.dp));Spacer(Modifier.width(5.dp))}
+        Text(text,fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=if(enabled)PrimaryDark else FitTheme.colors.textSub)
+    }
+}
 
 @Composable
 fun StudioHeading(eyebrow:String,title:String,description:String){

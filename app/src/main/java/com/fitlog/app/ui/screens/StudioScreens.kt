@@ -36,7 +36,7 @@ fun OutfitsScreen(vm:AppViewModel,onNew:()->Unit,onEdit:(Long)->Unit,onCopy:(Lon
     var query by remember { mutableStateOf("") }
     val shown=outfits.filter { (it.name+it.tags+it.occasion).contains(query,true) }
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
-        item {StageReveal(0){Column{StudioHeading("","我的搭配","把喜欢的组合留下，下次直接拿来穿。");Button(onClick=onNew){Icon(Icons.Outlined.Add,contentDescription=null);Text("新建搭配")}}}}
+        item {StageReveal(0){Column{StudioHeading("","我的搭配","把喜欢的组合留下，下次直接拿来穿。");CompactTonalButton("新建搭配",onNew,icon=Icons.Outlined.Add)}}}
         if(outfits.isNotEmpty())item {OutlinedTextField(query,{query=it},placeholder={Text("搜索名称、风格、场合")},singleLine=true,modifier=Modifier.fillMaxWidth())}
         if(shown.isEmpty())item {Column(Modifier.padding(vertical=8.dp)){Text(if(outfits.isEmpty())"还没有保存搭配" else "没有找到匹配的搭配",style=Typography2.sectionTitle);Spacer(Modifier.height(8.dp));Text("先选一件想穿的，其他部分可以慢慢调整。",style=Typography2.body,color=FitTheme.colors.textSub)}}
         items(shown,key={it.id}){o->StageReveal(1){Column{
@@ -184,9 +184,7 @@ private fun AiPaletteCard(vm:AppViewModel){
                     Text("结合我的衣橱（仅发送颜色×类别统计）",style=Typography2.caption,color=FitTheme.colors.textSub)
                 }
                 Spacer(Modifier.height(10.dp))
-                Button(onClick={vm.generatePalette(keyword,useWardrobe)},enabled=!busy&&keyword.isNotBlank(),modifier=Modifier.fillMaxWidth().heightIn(min=44.dp)){
-                    Text(if(busy)"生成中…" else "生成配色")
-                }
+                CompactTonalButton(if(busy)"生成中…" else "生成配色",{vm.generatePalette(keyword,useWardrobe)},modifier=Modifier.fillMaxWidth(),enabled=!busy&&keyword.isNotBlank())
             }
         }
     }

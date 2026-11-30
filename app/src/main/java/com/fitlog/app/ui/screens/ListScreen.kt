@@ -29,7 +29,7 @@ fun ListScreen(vm:AppViewModel,onOpen:(Long)->Unit,onAdd:()->Unit={},onStyle:(Lo
         Column(Modifier.padding(horizontal=20.dp)){
             StageReveal(0){Column{
                 StudioHeading("", "我的衣橱", "")
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text("${garments.size} 件衣物",style=Typography2.caption,color=FitTheme.colors.textSub);Button(onClick=onAdd,modifier=Modifier.height(36.dp),contentPadding=PaddingValues(horizontal=14.dp)){Icon(Icons.Outlined.Add,contentDescription=null,modifier=Modifier.size(16.dp));Spacer(Modifier.width(4.dp));Text("录入衣物",fontSize=13.sp)}}
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text("${garments.size} 件衣物",style=Typography2.caption,color=FitTheme.colors.textSub);CompactTonalButton("录入衣物",onAdd,icon=Icons.Outlined.Add)}
             }}
             Spacer(Modifier.height(10.dp));CompactSearchField(query,{query=it},Modifier.fillMaxWidth())
             Spacer(Modifier.height(10.dp));FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){(listOf("全部")+garments.map { it.type }.distinct()).forEach { t -> FilterChip(colors=FilterChipDefaults.filterChipColors(selectedContainerColor=if(FitTheme.colors.isDark) FitTheme.colors.surfaceVariant else PrimaryLight, selectedLabelColor=if(FitTheme.colors.isDark) FitTheme.colors.textMain else PrimaryDark),selected=t==category,onClick={category=t},label={Text(t,fontSize=13.sp)},modifier=Modifier.height(34.dp)) }}
